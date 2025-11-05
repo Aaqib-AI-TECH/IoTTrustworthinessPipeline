@@ -1,0 +1,46 @@
+
+io:
+  input_glob: "data/raw/*.csv"        # the 169 CSVs go here
+  merged_csv: "data/interim/merged.csv"
+  cleaned_csv: "data/interim/cleaned.csv"
+  balanced_csv: "data/processed/balanced.csv"
+  features_csv: "data/processed/ciciot_features.csv"
+
+labels:
+  # Numeric semantics
+  semantics:
+    0: "trustworthy"
+    1: "untrustworthy"
+  # If raw data already has numeric 0/1 in `label`, binarisation is skipped
+  benign_names: ["Trustworthy"]
+  attack_is_one: true
+  output_column: "label"
+
+cleaning:
+  drop_all_na_rows: true
+  drop_duplicate_rows: true
+  drop_columns: ["ts"]  # timestamp not used for modeling
+  enforce_numeric: ["flow_duration","Rate","Srate","Drate","AVG","Tot sum","Number","IAT"]
+
+balance:
+  strategy: "undersample_positives_keep_negatives"
+  # Preserve all label==0 (trustworthy) and reduce label==1 (untrustworthy)
+  target_ratio: null
+  target_count: 237090          # final ones requested
+  expected_zero_count: 549050   # sanity check after cleaning
+  random_state: 42
+
+features:
+  iat_unit: "ns"  # CICIoT commonly in nanoseconds
+  prefer_total_rate: true
+  keep_both_throughput_methods: true
+  columns:
+    flow_duration: "flow_duration"
+    rate_total: "Rate"
+    srate: "Srate"
+    drate: "Drate"
+    avg_len_bytes: "AVG"
+    tot_sum_bytes: "Tot sum"
+    num_packets: "Number"
+    iat_raw: "IAT"
+    label: "label"
